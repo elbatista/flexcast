@@ -1,51 +1,58 @@
 # FlexCast
 
-FlexCast is a **genuine overlay-based atomic multicast protocol** designed to improve communication efficiency and exploit locality in scalable State Machine Replication (SMR) systems.
+FlexCast is a genuine overlay-based atomic multicast protocol for
+geographically distributed systems. Atomic multicast delivers a request to
+its destination groups and orders overlapping requests consistently.
+Genuineness means that only the sender and destination groups participate in
+ordering a request. FlexCast uses a complete directed acyclic graph (C-DAG)
+to order the groups and exploit geographic locality.
 
-The core idea behind FlexCast is to ensure that **only the sender and the destination groups participate in ordering a multicast message**, using a **complete directed acyclic graph (C-DAG)** overlay to restrict communication while preserving atomicity and consistency.
+## Original protocol
 
-This repository contains the research prototype used in the experimental evaluation of FlexCast.
+The original study asked whether a genuine atomic multicast protocol could
+use an overlay to reduce delivery latency. It compared FlexCast with Skeen,
+a timestamp-based genuine protocol, and ByzCast, a tree-based protocol, using
+gTPC-C, a geo-aware workload inspired by TPC-C.
 
----
+FlexCast achieved lower 90th-percentile latency at the first destination than
+both baselines at the two tested locality rates. Latency distributions crossed
+at other percentiles, and later destinations could incur additional
+coordination delays while waiting for ordering dependencies.
 
-## Key Features
+## Online reconfiguration
 
-- Genuine atomic multicast using an overlay  
-- Complete DAG (C-DAG) overlay design  
-- Quiescent communication: uninvolved replicas stop exchanging messages  
-- Exploits workload locality to reduce wide-area communication  
-- Online reconfiguration to adapt to workload changes  
+This branch (`master`) contains the original prototype from the Middleware
+2023 paper. The [`reconfig` branch](https://github.com/elbatista/flexcast/tree/reconfig) extends that protocol
+with online overlay reconfiguration. Its coordinator uses observed destination
+frequencies and network delays to choose a new group order. In the evaluated
+three- and six-group scenarios, reconfiguration increased throughput and
+reduced latency for frequently addressed destination sets.
 
----
+The [reconfiguration README](https://github.com/elbatista/flexcast/blob/reconfig/README.md) describes the
+gTPC-C clients, the experimental results, and how to adapt the configurations
+and launch scripts to your cluster. The branch also contains the archived
+experiment data and plot scripts.
 
-## Background
+## Build
 
-FlexCast was developed as part of research on scalable, dependable distributed systems.  
-It addresses the inefficiency of traditional atomic broadcast and non-genuine multicast protocols by combining genuineness and constrained connectivity, leading to lower latencies in geographically distributed deployments.
+Build the original Java prototype from the repository root using a JDK and
+Apache Ant:
 
----
+```sh
+ant
+```
 
-## Repository Status
-
-**Research prototype only**
-
-- Intended for experimentation and reproducibility  
-- Not production-hardened  
-- APIs and implementation details are subject to change
-
----
+The build uses the dependencies in `lib/` and writes `bin/FlexCast.jar`.
+The prototype is intended for research and experimentation.
 
 ## Publication
 
-If you use or refer to this code, please cite the following paper:
-
-> **Eliã Batista, Paulo Coelho, Eduardo Alchieri, Fernando Dotti, and Fernando Pedone.**  
-> *FlexCast: Genuine Overlay-based Atomic Multicast*.  
-> In *Proceedings of the 24th International Middleware Conference (Middleware ’23)*, December 2023.  
-> ACM. doi:10.1145/3590140.3629122
-
----
+Eliã Batista, Paulo Coelho, Eduardo Alchieri, Fernando Dotti, and Fernando
+Pedone. *FlexCast: Genuine Overlay-based Atomic Multicast*. Proceedings of
+the 24th International Middleware Conference (Middleware ’23), 2023.
+[DOI: 10.1145/3590140.3629122](https://doi.org/10.1145/3590140.3629122).
 
 ## License
 
-This project is released under the **MIT License** (or update as appropriate).
+This project is licensed under the GNU General Public License, version 3.
+See [LICENSE](LICENSE) for details.
